@@ -1,0 +1,35 @@
+# Конфигурация Supabase CLI для проекта AltynFarmHub.
+# Нужна для локального запуска: supabase start / supabase functions serve
+
+project_id = "altynfarmhub"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+jwt_expiry = 3600
+
+[auth.email]
+enabled = true
+enable_confirmations = false
+
+[functions.gemini]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
