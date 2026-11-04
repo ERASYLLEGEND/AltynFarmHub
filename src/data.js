@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import { t, getLang } from './i18n.js';
 
 // Все обращения к базе собраны здесь. RLS на стороне Supabase решает,
 // какие строки доступны пользователю, поэтому запросы не дублируют фильтры доступа.
@@ -46,7 +47,7 @@ export async function listGroups() {
 
 export async function createGroup(name) {
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth || !auth.user) throw new Error('Нет активной сессии.');
+  if (!auth || !auth.user) throw new Error(t('error.no_session'));
   const { data, error } = await supabase
     .from('groups')
     .insert({ name, owner_id: auth.user.id })
@@ -117,7 +118,7 @@ export async function listMyTasks({ date = null, limit = 100 } = {}) {
 
 export async function createTask(payload) {
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth || !auth.user) throw new Error('Нет активной сессии.');
+  if (!auth || !auth.user) throw new Error(t('error.no_session'));
   const { data, error } = await supabase
     .from('tasks')
     .insert({ ...payload, created_by: auth.user.id })
@@ -153,7 +154,7 @@ export async function listJournal({ from = null, to = null, limit = 100 } = {}) 
 
 export async function createJournalEntry(payload) {
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth || !auth.user) throw new Error('Нет активной сессии.');
+  if (!auth || !auth.user) throw new Error(t('error.no_session'));
   const { data, error } = await supabase
     .from('journal_entries')
     .insert({ ...payload, author_id: auth.user.id })
@@ -196,7 +197,7 @@ export async function listMessages(roomId, limit = 80) {
 
 export async function sendMessage(roomId, text) {
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth || !auth.user) throw new Error('Нет активной сессии.');
+  if (!auth || !auth.user) throw new Error(t('error.no_session'));
   const { data, error } = await supabase
     .from('messages')
     .insert({ room_id: roomId, author_id: auth.user.id, text })
@@ -266,9 +267,57 @@ export function subscribeToNotifications(userId, onChange) {
   };
 }
 
+// ---------------- ИИ-помощник: история чатов ----------------
+export async function listAiChats() {
+  const { data, error } = await supabase
+    .from('ai_chats')
+    .select('id,title,created_at,updated_at')
+    .order('updated_at', { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function createAiChat(title) {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth || !auth.user) throw new Error(t('error.no_session'));
+  const { data, error } = await supabase
+    .from('ai_chats')
+    .insert({ owner_id: auth.user.id, title: title || t('ai.new_chat') })
+    .select('id,title,created_at,updated_at')
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function renameAiChat(id, title) {
+  const { error } = await supabase.from('ai_chats').update({ title }).eq('id', id);
+  if (error) throw error;
+}
+
+export async function deleteAiChat(id) {
+  const { error } = await supabase.from('ai_chats').delete().eq('id', id);
+  if (error) throw error;
+}
+
+export async function listAiMessages(chatId, limit = 100) {
+  const { data, error } = await supabase
+    .from('ai_messages')
+    .select('id,chat_id,role,text,created_at')
+    .eq('chat_id', chatId)
+    .order('created_at', { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function saveAiMessage(chatId, role, text) {
+  const { error } = await supabase.from('ai_messages').insert({ chat_id: chatId, role, text });
+  if (error) throw error;
+}
+
 // ---------------- Edge Functions ----------------
-export async function askAi(messages) {
-  const { data, error } = await supabase.functions.invoke('gemini', { body: { messages } });
+export async function askAi(messages, lang = getLang()) {
+  const { data, error } = await supabase.functions.invoke('gemini', { body: { messages, lang } });
   if (error) {
     // Supabase FunctionsHttpError хранит Response в error.context
     let detail = null;
@@ -279,7 +328,7 @@ export async function askAi(messages) {
     } catch (_) {
       detail = null;
     }
-    const err = new Error((detail && detail.error) || error.message || 'Ошибка вызова ИИ.');
+    const err = new Error((detail && detail.error) || error.message || t('error.ai_call'));
     err.status = error.context && error.context.status;
     throw err;
   }
@@ -300,7 +349,7 @@ export async function deleteAccount() {
     } catch (_) {
       detail = null;
     }
-    throw new Error((detail && detail.error) || error.message || 'Не удалось удалить аккаунт.');
+    throw new Error((detail && detail.error) || error.message || t('error.account_delete'));
   }
   if (data && data.error) throw new Error(data.error);
   return data;
@@ -319,7 +368,7 @@ export async function adminDeleteUser(userId) {
     } catch (_) {
       detail = null;
     }
-    throw new Error((detail && detail.error) || error.message || 'Не удалось удалить аккаунт.');
+    throw new Error((detail && detail.error) || error.message || t('error.account_delete'));
   }
   if (data && data.error) throw new Error(data.error);
   return data;

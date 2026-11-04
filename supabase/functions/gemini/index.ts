@@ -23,6 +23,14 @@ const ROLE_LABELS: Record<string, string> = {
   logistic: 'логист',
 };
 
+const ROLE_LABELS_KK: Record<string, string> = {
+  tractorist: 'тракторшы',
+  technologist: 'технолог',
+  storekeeper: 'қоймашы',
+  farmer: 'фермер (жетекші)',
+  logistic: 'логист',
+};
+
 const MAX_MESSAGES = 20;
 const MAX_CHARS = 4000;
 
@@ -101,11 +109,14 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'Пустой вопрос. Напишите текстом, чем помочь.' }, 400);
   }
 
-  const roleLabel = ROLE_LABELS[role] || role;
+  // Язык интерфейса, на котором пользователь ждёт ответ (ru по умолчанию).
+  const lang = payload?.lang === 'kk' ? 'kk' : 'ru';
+
+  const roleLabel = (lang === 'kk' ? ROLE_LABELS_KK : ROLE_LABELS)[role] || role;
   const systemInstruction = [
     'Ты агрономический помощник сервиса AltynFarmHub для фермерских команд Северо-Казахстанской области.',
     `Пользователь: ${name || 'без имени'}, его роль в команде: ${roleLabel}.`,
-    'Отвечай на русском языке, по делу и коротко.',
+    lang === 'kk' ? 'Отвечай на казахском языке (кириллица), по делу и коротко.' : 'Отвечай на русском языке, по делу и коротко.',
     `Учитывай специфику роли (${roleLabel}) в примерах и рекомендациях.`,
     'Ты не заменяешь ветеринара и агронома: при рисках для здоровья людей, животных или урожая советуй обратиться к специалисту.',
     'Если данных не хватает, задай уточняющий вопрос вместо догадок.',

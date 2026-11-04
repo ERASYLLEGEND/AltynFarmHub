@@ -1,77 +1,81 @@
 // Роли и конфигурация журнала по ролям.
 
+import { t } from './i18n.js';
+
+// Список ролей без текстов: подписи берутся из словаря по ключу role.<key>.
 export const ROLES = {
-  tractorist: {
-    name: 'Тракторист',
-    start: 'Задачи на сегодня, журнал простоев и заправок.',
-  },
-  technologist: {
-    name: 'Технолог',
-    start: 'График обработок, журнал влажности и температуры.',
-  },
-  storekeeper: {
-    name: 'Кладовщик',
-    start: 'Температура и влажность по камерам, учет потерь с причиной.',
-  },
-  farmer: {
-    name: 'Фермер',
-    start: 'База работников, группы, сводка задач команды.',
-  },
-  logistic: {
-    name: 'Логист',
-    start: 'Маршрут на день, статусы доставок.',
-  },
+  tractorist: {},
+  technologist: {},
+  storekeeper: {},
+  farmer: {},
+  logistic: {},
 };
 
 export const ROLE_KEYS = Object.keys(ROLES);
 
 export function roleName(key) {
-  return (ROLES[key] && ROLES[key].name) || 'Не указана';
+  return ROLES[key] ? t(`role.${key}`) : t('role.unknown');
+}
+
+// Стартовое описание роли для карточек выбора.
+export function roleStart(key) {
+  return ROLES[key] ? t(`role.${key}.start`) : '';
 }
 
 // Отображаемое название роли: администратор показывается как «Администратор»,
 // а не как рабочая роль профиля.
 export function roleLabel(profile) {
-  if (profile && profile.is_admin) return 'Администратор';
+  if (profile && profile.is_admin) return t('role.admin');
   return roleName(profile && profile.role);
 }
 
 // Типы записей журнала по ролям.
 // min/max - норма: значения вне диапазона подсвечиваются предупреждением.
-export const JOURNAL_TYPES = {
+// label/unit/hint хранятся как ключи перевода и подставляются в journalTypes().
+const JOURNAL_TYPES = {
   tractorist: [
-    { key: 'downtime', label: 'Простой', kind: 'number', unit: 'ч', min: 0, max: 2, hint: 'Норма до 2 часов' },
-    { key: 'refuel', label: 'Заправка', kind: 'number', unit: 'л', min: 20, max: 300, hint: 'Рабочий диапазон 20-300 л' },
-    { key: 'work_done', label: 'Выполненная работа', kind: 'text' },
+    { key: 'downtime', label: 'journal.type.downtime', kind: 'number', unit: 'unit.h', min: 0, max: 2, hint: 'journal.hint.downtime' },
+    { key: 'refuel', label: 'journal.type.refuel', kind: 'number', unit: 'unit.l', min: 20, max: 300, hint: 'journal.hint.refuel' },
+    { key: 'work_done', label: 'journal.type.work_done', kind: 'text' },
   ],
   technologist: [
-    { key: 'treatment', label: 'Обработка', kind: 'text' },
-    { key: 'humidity', label: 'Влажность зерна', kind: 'number', unit: '%', min: 12, max: 14.5, hint: 'Норма 12-14.5 %' },
-    { key: 'temperature', label: 'Температура', kind: 'number', unit: 'C', min: -5, max: 25, hint: 'Норма -5..25 C' },
+    { key: 'treatment', label: 'journal.type.treatment', kind: 'text' },
+    { key: 'humidity', label: 'journal.type.humidity', kind: 'number', unit: 'unit.pct', min: 12, max: 14.5, hint: 'journal.hint.humidity' },
+    { key: 'temperature', label: 'journal.type.temperature', kind: 'number', unit: 'unit.c', min: -5, max: 25, hint: 'journal.hint.temperature' },
   ],
   storekeeper: [
-    { key: 'chamber_temperature', label: 'Температура камеры', kind: 'number', unit: 'C', min: 0, max: 8, hint: 'Норма 0-8 C' },
-    { key: 'chamber_humidity', label: 'Влажность камеры', kind: 'number', unit: '%', min: 60, max: 90, hint: 'Норма 60-90 %' },
-    { key: 'loss', label: 'Потери', kind: 'number', unit: 'кг', min: 0, max: 50, hint: 'Норма до 50 кг за смену' },
-    { key: 'loss_reason', label: 'Причина потерь', kind: 'text' },
+    { key: 'chamber_temperature', label: 'journal.type.chamber_temperature', kind: 'number', unit: 'unit.c', min: 0, max: 8, hint: 'journal.hint.chamber_temperature' },
+    { key: 'chamber_humidity', label: 'journal.type.chamber_humidity', kind: 'number', unit: 'unit.pct', min: 60, max: 90, hint: 'journal.hint.chamber_humidity' },
+    { key: 'loss', label: 'journal.type.loss', kind: 'number', unit: 'unit.kg', min: 0, max: 50, hint: 'journal.hint.loss' },
+    { key: 'loss_reason', label: 'journal.type.loss_reason', kind: 'text' },
   ],
   farmer: [
-    { key: 'field_note', label: 'Заметка по полю', kind: 'text' },
-    { key: 'fuel_total', label: 'Расход топлива', kind: 'number', unit: 'л', min: 0, max: 500, hint: 'Ориентир до 500 л в сутки' },
+    { key: 'field_note', label: 'journal.type.field_note', kind: 'text' },
+    { key: 'fuel_total', label: 'journal.type.fuel_total', kind: 'number', unit: 'unit.l', min: 0, max: 500, hint: 'journal.hint.fuel_total' },
   ],
   logistic: [
-    { key: 'route', label: 'Маршрут дня', kind: 'text' },
-    { key: 'delivery_status', label: 'Статус доставки', kind: 'text' },
-    { key: 'mileage', label: 'Пробег', kind: 'number', unit: 'км', min: 0, max: 600, hint: 'Ориентир до 600 км в день' },
+    { key: 'route', label: 'journal.type.route', kind: 'text' },
+    { key: 'delivery_status', label: 'journal.type.delivery_status', kind: 'text' },
+    { key: 'mileage', label: 'journal.type.mileage', kind: 'number', unit: 'unit.km', min: 0, max: 600, hint: 'journal.hint.mileage' },
   ],
 };
 
+function translateType(type) {
+  return {
+    ...type,
+    label: t(type.label),
+    unit: type.unit ? t(type.unit) : '',
+    hint: type.hint ? t(type.hint) : '',
+  };
+}
+
 export function journalTypes(role) {
-  return JOURNAL_TYPES[role] || JOURNAL_TYPES.farmer;
+  return (JOURNAL_TYPES[role] || JOURNAL_TYPES.farmer).map(translateType);
 }
 
 export function journalType(role, key) {
-  return journalTypes(role).find((t) => t.key === key) || null;
+  const found = (JOURNAL_TYPES[role] || JOURNAL_TYPES.farmer).find((type) => type.key === key);
+  return found ? translateType(found) : null;
 }
 
 // Проверка значения на выход из нормы.
@@ -85,14 +89,11 @@ export function isOutOfNorm(type, value) {
   return false;
 }
 
-// Стартовые задачи по ролям (демо-подсказки на экране роли, не данные БД).
+// Стартовые подсказки по ролям (демо-подсказки на экране роли, не данные БД).
 export const ROLE_HINTS = {
-  tractorist: [
-    'Проверить график обработок на смену и наличие топлива в баке.',
-    'Каждый простой дольше 2 часов фиксировать в журнале с причиной.',
-  ],
-  technologist: ['Сверить график обработок и погодное окно.', 'Влажность выше 14.5 % фиксировать как отклонение.'],
-  storekeeper: ['Обойти камеры и записать температуру и влажность.', 'Потери фиксировать с указанием причины.'],
-  farmer: ['Проверить состав групп и распределение задач на день.', 'Отметить выполненные задачи, чтобы видеть сводку команды.'],
-  logistic: ['Собрать маршрут дня и подтвердить статусы доставок.', 'Отметить пробег за смену.'],
+  tractorist: ['role.hint.tractorist.1', 'role.hint.tractorist.2'],
+  technologist: ['role.hint.technologist.1', 'role.hint.technologist.2'],
+  storekeeper: ['role.hint.storekeeper.1', 'role.hint.storekeeper.2'],
+  farmer: ['role.hint.farmer.1', 'role.hint.farmer.2'],
+  logistic: ['role.hint.logistic.1', 'role.hint.logistic.2'],
 };

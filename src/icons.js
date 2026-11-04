@@ -44,6 +44,8 @@ export const icons = {
   menu: (s) => wrap('<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>', s),
   panel: (s) =>
     wrap('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/><path d="M6.5 9.5h1"/><path d="M6.5 14.5h1"/>', s),
+  pencil: (s) =>
+    wrap('<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14.5 5.5 18 2l4 4-3.5 3.5"/>', s),
 };
 
 export function icon(name, size) {

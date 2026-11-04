@@ -222,6 +222,35 @@ p { margin: 0 0 var(--sp-3); }
 
 .topbar__right { display: flex; align-items: center; gap: var(--sp-3); }
 
+/* ---------- Переключатель языка ---------- */
+.lang-switch {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+.lang-switch__btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  padding: 0 var(--sp-3);
+  height: 40px;
+  min-width: 44px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.lang-switch__btn + .lang-switch__btn { border-left: 1px solid var(--border); }
+.lang-switch__btn:hover { background: var(--bg); color: var(--text); }
+.lang-switch__btn.is-active { background: var(--green-700); color: #fff; }
+.lang-switch__btn:focus-visible { outline: 2px solid var(--green-700); outline-offset: -2px; }
+
 .bell { position: relative; }
 .bell__badge {
   position: absolute;
@@ -474,6 +503,12 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .ai-msg--error { background: var(--danger-bg); border: 1px solid var(--danger-bg); color: var(--danger); align-self: flex-start; max-width: 90%; }
 .ai-form { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); }
 .ai-form .input { flex: 1; }
+
+/* Чаты ИИ-помощника: список слева, переписка справа */
+.ai__tools { display: flex; gap: var(--sp-1); }
+.chat__panel .ai-log { flex: 1; min-height: 0; max-height: none; }
+.ai-chats { max-height: 62vh; overflow-y: auto; }
+.ai-chat__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Уведомления ---------- */
 .notif { display: flex; gap: var(--sp-3); align-items: flex-start; justify-content: space-between; }

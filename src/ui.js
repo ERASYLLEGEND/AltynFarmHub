@@ -1,5 +1,7 @@
 // Общие утилиты интерфейса.
 
+import { t, locale } from './i18n.js';
+
 export function esc(value) {
   if (value === null || value === undefined) return '';
   return String(value)
@@ -16,14 +18,22 @@ export function fmtDate(value) {
   if (!value) return '';
   const d = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
-  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+  try {
+    return new Intl.DateTimeFormat(locale(), { day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
+  } catch (err) {
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+  }
 }
 
 export function fmtTime(value) {
   if (!value) return '';
   const d = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(d.getTime())) return '';
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  try {
+    return new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+  } catch (err) {
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
 }
 
 export function fmtDateTime(value) {
@@ -41,10 +51,10 @@ export function relativeLabel(value) {
   const d = new Date(value);
   const diff = Date.now() - d.getTime();
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'только что';
-  if (mins < 60) return `${mins} мин назад`;
+  if (mins < 1) return t('time.just_now');
+  if (mins < 60) return t('time.min_ago', { count: mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours} ч назад`;
+  if (hours < 24) return t('time.hour_ago', { count: hours });
   return fmtDate(d);
 }
 
@@ -110,7 +120,7 @@ export function showModal({ title, body, actions = [], onMount }) {
   return { close, root: back };
 }
 
-export function confirmDialog({ title, text, confirmLabel = 'Подтвердить', danger = false }) {
+export function confirmDialog({ title, text, confirmLabel = t('common.confirm'), danger = false }) {
   return new Promise((resolve) => {
     let settled = false;
     const finish = (value) => {
@@ -122,7 +132,7 @@ export function confirmDialog({ title, text, confirmLabel = 'Подтверди�
       title,
       body: `<p>${esc(text)}</p>`,
       actions: [
-        { label: 'Отмена', className: 'btn--ghost', onClick: () => finish(false) },
+        { label: t('common.cancel'), className: 'btn--ghost', onClick: () => finish(false) },
         {
           label: confirmLabel,
           className: danger ? 'btn--danger' : 'btn',
@@ -167,7 +177,7 @@ export function skeletonBlock(height = 160) {
   return `<div class="sk sk--block" style="height:${height}px" aria-hidden="true"></div>`;
 }
 
-export function setBusy(button, busy, busyLabel = 'Подождите...') {
+export function setBusy(button, busy, busyLabel = t('common.wait')) {
   if (!button) return;
   if (busy) {
     button.dataset.label = button.textContent;

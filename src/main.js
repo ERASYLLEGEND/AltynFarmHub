@@ -13,6 +13,7 @@ import {
 import { esc, fmtDateTime, relativeLabel, toast, skeletonList } from './ui.js';
 import { icon } from './icons.js';
 import { roleLabel } from './roles.js';
+import { initI18n, onLangChange, t, getLang, setLang, LANGS } from './i18n.js';
 
 import { loginView, registerView } from './views/auth.js';
 import { termsView, privacyView } from './views/legal.js';
@@ -47,15 +48,15 @@ const ROUTES = {
 };
 
 const NAV = [
-  { path: '/', label: 'Главная', icon: 'home' },
-  { path: '/tasks', label: 'Задачи', icon: 'clipboard' },
-  { path: '/journal', label: 'Журнал', icon: 'notebook' },
-  { path: '/chat', label: 'Чат', icon: 'chat' },
-  { path: '/groups', label: 'Группы', icon: 'users', roles: ['farmer'] },
-  { path: '/map', label: 'Карта', icon: 'map' },
-  { path: '/reports', label: 'Отчёты', icon: 'chart' },
-  { path: '/ai', label: 'ИИ-помощник', icon: 'leaf' },
-  { path: '/admin', label: 'Администрирование', icon: 'shield', adminOnly: true },
+  { path: '/', label: 'nav.home', icon: 'home' },
+  { path: '/tasks', label: 'nav.tasks', icon: 'clipboard' },
+  { path: '/journal', label: 'nav.journal', icon: 'notebook' },
+  { path: '/chat', label: 'nav.chat', icon: 'chat' },
+  { path: '/groups', label: 'nav.groups', icon: 'users', roles: ['farmer'] },
+  { path: '/map', label: 'nav.map', icon: 'map' },
+  { path: '/reports', label: 'nav.reports', icon: 'chart' },
+  { path: '/ai', label: 'nav.ai', icon: 'leaf' },
+  { path: '/admin', label: 'nav.admin', icon: 'shield', adminOnly: true },
 ];
 
 const state = {
@@ -75,14 +76,33 @@ let rerenderQueued = false;
 // Свёрнут ли левый сайдбар (запоминаем выбор пользователя).
 let sidebarCollapsed = localStorage.getItem('altyn_sidebar_collapsed') === '1';
 
+// ---------- Переключатель языка ----------
+function langSwitchHtml() {
+  const current = getLang();
+  const buttons = LANGS.map(
+    (lang) =>
+      `<button type="button" class="lang-switch__btn${
+        lang === current ? ' is-active' : ''
+      }" data-lang="${lang}" aria-pressed="${lang === current}">${esc(t(`lang.${lang}`))}</button>`
+  ).join('');
+  return `<div class="lang-switch" role="group" aria-label="${esc(t('lang.switch_label'))}">${buttons}</div>`;
+}
+
 // ---------- Служебные экраны ----------
 function renderConfigScreen() {
   app.innerHTML = `
     <div class="app">
+      <header class="topbar">
+        <div class="topbar__inner">
+          <a class="logo" href="#/">AltynFarmHub</a>
+          <div class="spacer"></div>
+          ${langSwitchHtml()}
+        </div>
+      </header>
       <main class="main">
         <div class="config-warning card">
-          <h1>Сервис временно недоступен</h1>
-          <p class="muted">Не удалось установить соединение. Обновите страницу чуть позже.</p>
+          <h1>${esc(t('config.title'))}</h1>
+          <p class="muted">${esc(t('config.text'))}</p>
         </div>
       </main>
       ${footerHtml()}
@@ -92,12 +112,12 @@ function renderConfigScreen() {
 function renderNotFound() {
   app.innerHTML = `
     <div class="app">
-      <header class="topbar"><div class="topbar__inner"><a class="logo" href="#/">AltynFarmHub</a></div></header>
+      <header class="topbar"><div class="topbar__inner"><a class="logo" href="#/">AltynFarmHub</a><div class="spacer"></div>${langSwitchHtml()}</div></header>
       <main class="main">
         <div class="card">
-          <h1>Страница не найдена</h1>
-          <p class="muted">Проверьте адрес или вернитесь на главный экран.</p>
-          <a class="btn" href="#/">На главную</a>
+          <h1>${esc(t('notfound.title'))}</h1>
+          <p class="muted">${esc(t('notfound.text'))}</p>
+          <a class="btn" href="#/">${esc(t('common.back_home'))}</a>
         </div>
       </main>
       ${footerHtml()}
@@ -108,10 +128,10 @@ function footerHtml() {
   return `
     <footer class="footer">
       <div class="footer__inner">
-        <div>AltynFarmHub - кабинет фермерской команды.</div>
+        <div>${esc(t('footer.tagline'))}</div>
         <div class="footer__links">
-          <a href="#/terms">Условия использования</a>
-          <a href="#/privacy">Политика конфиденциальности</a>
+          <a href="#/terms">${esc(t('footer.terms'))}</a>
+          <a href="#/privacy">${esc(t('footer.privacy'))}</a>
         </div>
       </div>
     </footer>`;
@@ -127,10 +147,11 @@ function navHtml(path) {
   return items
     .map((item) => {
       const active = item.path === '/' ? path === '/' : path.startsWith(item.path);
-      return `<a href="#${item.path}" class="${active ? 'is-active' : ''}" title="${esc(item.label)}">${icon(
+      const label = t(item.label);
+      return `<a href="#${item.path}" class="${active ? 'is-active' : ''}" title="${esc(label)}">${icon(
         item.icon,
         18
-      )}<span class="side-nav__label">${esc(item.label)}</span></a>`;
+      )}<span class="side-nav__label">${esc(label)}</span></a>`;
     })
     .join('');
 }
@@ -144,31 +165,41 @@ function shellHtml(route, content, title) {
             <span class="side-logo__mark">${icon('leaf', 20)}</span>
             <span class="side-logo__text">AltynFarmHub</span>
           </a>
-          <button class="side-toggle" id="sidebar-toggle" type="button" title="${
-            sidebarCollapsed ? 'Развернуть меню' : 'Свернуть меню'
-          }" aria-label="Свернуть меню">${icon('panel', 18)}</button>
+          <button class="side-toggle" id="sidebar-toggle" type="button" title="${esc(
+            sidebarCollapsed ? t('shell.expand_menu') : t('shell.collapse_menu')
+          )}" aria-label="${esc(t('shell.collapse_menu'))}">${icon('panel', 18)}</button>
         </div>
         <nav class="side-nav">${navHtml(route.path)}</nav>
         <div class="sidebar__foot">
-          <a class="side-profile" href="#/profile" title="Профиль">${icon('user', 18)}<span class="side-nav__label">Профиль</span></a>
+          <a class="side-profile" href="#/profile" title="${esc(t('nav.profile'))}">${icon(
+            'user',
+            18
+          )}<span class="side-nav__label">${esc(t('nav.profile'))}</span></a>
         </div>
       </aside>
       <div class="scrim" id="sidebar-scrim"></div>
       <div class="content">
         <header class="topbar">
           <div class="topbar__inner">
-            <button class="topbar__burger" id="sidebar-open" type="button" aria-label="Открыть меню">${icon('menu', 20)}</button>
+            <button class="topbar__burger" id="sidebar-open" type="button" aria-label="${esc(
+              t('shell.open_menu')
+            )}">${icon('menu', 20)}</button>
             <a class="topbar__logo" href="#/">AltynFarmHub</a>
             <div class="topbar__title">${esc(title || '')}</div>
             <div class="spacer"></div>
             <div class="topbar__right">
+              ${langSwitchHtml()}
               ${
                 state.profile.is_admin
-                  ? `<span class="pill pill--gold topbar__admin" title="Служебный аккаунт">${icon('shield', 14)} Администратор</span>`
+                  ? `<span class="pill pill--gold topbar__admin" title="${esc(
+                      t('shell.service_account')
+                    )}">${icon('shield', 14)} ${esc(t('shell.admin_badge'))}</span>`
                   : ''
               }
               <div class="bell-wrap">
-                <button class="btn btn--ghost btn--icon" id="bell-btn" title="Уведомления" aria-label="Уведомления">
+                <button class="btn btn--ghost btn--icon" id="bell-btn" title="${esc(
+                  t('shell.notifications')
+                )}" aria-label="${esc(t('shell.notifications'))}">
                   ${icon('bell', 17)}
                   <span class="bell__badge" id="bell-badge" ${state.unread ? '' : 'hidden'}>${state.unread}</span>
                 </button>
@@ -202,7 +233,7 @@ function wireSidebar() {
       sidebarCollapsed = !sidebarCollapsed;
       localStorage.setItem('altyn_sidebar_collapsed', sidebarCollapsed ? '1' : '0');
       shell.classList.toggle('sidebar-collapsed', sidebarCollapsed);
-      toggle.setAttribute('title', sidebarCollapsed ? 'Развернуть меню' : 'Свернуть меню');
+      toggle.setAttribute('title', sidebarCollapsed ? t('shell.expand_menu') : t('shell.collapse_menu'));
     });
   }
   if (openBtn) openBtn.addEventListener('click', () => shell.classList.add('sidebar-open'));
@@ -228,12 +259,14 @@ function ctxFor(query) {
 // ---------- Уведомления ----------
 function notifDropdownHtml() {
   if (!state.notifications.length) {
-    return `<div class="dropdown__head"><strong>Уведомления</strong></div><div class="empty">Новых уведомлений нет.</div>`;
+    return `<div class="dropdown__head"><strong>${esc(
+      t('notif.title')
+    )}</strong></div><div class="empty">${esc(t('notif.empty'))}</div>`;
   }
   return `
     <div class="dropdown__head">
-      <strong>Уведомления</strong>
-      <button class="btn btn--ghost btn--sm" id="notif-read-all">Прочитать все</button>
+      <strong>${esc(t('notif.title'))}</strong>
+      <button class="btn btn--ghost btn--sm" id="notif-read-all">${esc(t('notif.read_all'))}</button>
     </div>
     <ul class="list">
       ${state.notifications
@@ -245,7 +278,7 @@ function notifDropdownHtml() {
               <div>${esc(n.text)}</div>
               <div class="row__meta"><span>${esc(relativeLabel(n.created_at))}</span><span>${esc(fmtDateTime(n.created_at))}</span></div>
             </div>
-            ${n.read ? '' : `<span class="notif__dot" title="Новое"></span>`}
+            ${n.read ? '' : `<span class="notif__dot" title="${esc(t('notif.new'))}"></span>`}
           </div>
         </li>`
         )
@@ -427,6 +460,7 @@ async function render() {
             <div class="topbar__inner">
               <a class="logo" href="#/login">AltynFarmHub</a>
               <div class="spacer"></div>
+              ${langSwitchHtml()}
             </div>
           </header>
           <main class="main">${match.view.render({ query: route.query, profile: null })}</main>
@@ -451,17 +485,19 @@ async function render() {
     }
 
     if (!state.profile) {
-      app.innerHTML = `<div class="boot"><div class="boot__logo">AltynFarmHub</div><div class="boot__text">Загружаем профиль...</div></div>`;
+      app.innerHTML = `<div class="boot"><div class="boot__logo">AltynFarmHub</div><div class="boot__text">${esc(
+        t('boot.loading_profile')
+      )}</div></div>`;
       await loadProfile();
       if (!state.profile) {
-        toast('Не удалось загрузить профиль. Войдите заново.', 'error');
+        toast(t('boot.profile_error'), 'error');
         await supabase.auth.signOut();
         return;
       }
     }
 
     const ctx = ctxFor(route.query);
-    app.innerHTML = shellHtml(route, match.view.render(ctx), match.view.title);
+    app.innerHTML = shellHtml(route, match.view.render(ctx), match.view.title ? t(match.view.title) : '');
     wireSidebar();
     wireBell();
     await startNotificationWatch();
@@ -480,6 +516,15 @@ async function render() {
 
 // ---------- Старт ----------
 async function boot() {
+  initI18n();
+
+  // Переключение языка: кнопки RU/KZ рендерятся в шапке и на публичных страницах.
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-lang]');
+    if (btn) setLang(btn.dataset.lang);
+  });
+  onLangChange(() => render());
+
   if (!isConfigured) {
     renderConfigScreen();
     onRouteChange(render);
@@ -529,5 +574,7 @@ async function boot() {
 }
 
 boot().catch((err) => {
-  app.innerHTML = `<div class="boot"><div class="boot__text">Ошибка запуска: ${esc(describeError(err))}</div></div>`;
+  app.innerHTML = `<div class="boot"><div class="boot__text">${esc(
+    t('boot.error', { message: describeError(err) })
+  )}</div></div>`;
 });

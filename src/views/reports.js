@@ -3,6 +3,7 @@ import { describeError } from '../supabase.js';
 import { isOutOfNorm, journalType, roleLabel } from '../roles.js';
 import { esc, fmtDate, fmtDateTime, skeletonList, toast } from '../ui.js';
 import { icon } from '../icons.js';
+import { t } from '../i18n.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -55,12 +56,12 @@ function statTile(value, label) {
 function summaryHtml(summary) {
   return `
     <div class="stats">
-      ${statTile(summary.totalTasks, 'Задач за период')}
-      ${statTile(summary.doneTasks, 'Выполнено')}
-      ${statTile(summary.openTasks, 'В работе')}
-      ${statTile(summary.overdueTasks, 'Просрочено')}
-      ${statTile(summary.totalEntries, 'Записей журнала')}
-      ${statTile(summary.outOfNorm, 'Записей вне нормы')}
+      ${statTile(summary.totalTasks, t('reports.stat.total_tasks'))}
+      ${statTile(summary.doneTasks, t('reports.stat.done'))}
+      ${statTile(summary.openTasks, t('reports.stat.open'))}
+      ${statTile(summary.overdueTasks, t('reports.stat.overdue'))}
+      ${statTile(summary.totalEntries, t('reports.stat.entries'))}
+      ${statTile(summary.outOfNorm, t('reports.stat.out_of_norm'))}
     </div>`;
 }
 
@@ -76,23 +77,26 @@ function sheetTable(headers, rows) {
 }
 
 function buildExcel({ summary, tasks, entries, from, to }) {
-  const period = `Период: ${from || 'начало'} - ${to || 'сегодня'}`;
+  const period = t('reports.xls.period', {
+    from: from || t('reports.xls.start'),
+    to: to || t('reports.xls.today'),
+  });
 
   const summaryRows = [
-    ['Задач за период', summary.totalTasks],
-    ['Выполнено', summary.doneTasks],
-    ['В работе', summary.openTasks],
-    ['Просрочено', summary.overdueTasks],
-    ['Записей журнала', summary.totalEntries],
-    ['Записей вне нормы', summary.outOfNorm],
+    [t('reports.stat.total_tasks'), summary.totalTasks],
+    [t('reports.stat.done'), summary.doneTasks],
+    [t('reports.stat.open'), summary.openTasks],
+    [t('reports.stat.overdue'), summary.overdueTasks],
+    [t('reports.stat.entries'), summary.totalEntries],
+    [t('reports.stat.out_of_norm'), summary.outOfNorm],
   ];
 
-  const taskRows = tasks.map((t) => [
-    t.title || '',
-    t.assignee ? t.assignee.name : '',
-    t.group ? t.group.name : '',
-    t.due_date ? fmtDate(t.due_date) : '',
-    t.done ? 'Выполнено' : 'В работе',
+  const taskRows = tasks.map((task) => [
+    task.title || '',
+    task.assignee ? task.assignee.name : '',
+    task.group ? task.group.name : '',
+    task.due_date ? fmtDate(task.due_date) : '',
+    task.done ? t('reports.xls.done') : t('reports.xls.open'),
   ]);
 
   const entryRows = entries.map((e) => {
@@ -104,7 +108,7 @@ function buildExcel({ summary, tasks, entries, from, to }) {
       e.author ? roleLabel(e.author) : '',
       type.label,
       value || e.text || '',
-      isOutOfNorm(type, e.value) ? 'вне нормы' : '',
+      isOutOfNorm(type, e.value) ? t('reports.xls.out_of_norm') : '',
     ];
   });
 
@@ -112,14 +116,14 @@ function buildExcel({ summary, tasks, entries, from, to }) {
     <html xmlns:x="urn:schemas-microsoft-com:office:excel">
       <head><meta charset="utf-8" /></head>
       <body>
-        <h3>Отчёт AltynFarmHub</h3>
+        <h3>${esc(t('reports.xls.title'))}</h3>
         <p>${esc(period)}</p>
-        <h4>Сводка</h4>
-        ${sheetTable(['Показатель', 'Значение'], summaryRows)}
-        <h4>Задачи</h4>
-        ${sheetTable(['Задача', 'Исполнитель', 'Группа', 'Срок', 'Статус'], taskRows)}
-        <h4>Журнал</h4>
-        ${sheetTable(['Дата', 'Автор', 'Роль', 'Тип', 'Значение', 'Отметка'], entryRows)}
+        <h4>${esc(t('reports.xls.summary'))}</h4>
+        ${sheetTable([t('reports.xls.indicator'), t('reports.xls.value')], summaryRows)}
+        <h4>${esc(t('reports.xls.tasks'))}</h4>
+        ${sheetTable([t('reports.xls.task'), t('reports.xls.assignee'), t('reports.xls.group'), t('reports.xls.due'), t('reports.xls.status')], taskRows)}
+        <h4>${esc(t('reports.xls.journal'))}</h4>
+        ${sheetTable([t('reports.xls.date'), t('reports.xls.author'), t('reports.xls.role'), t('reports.xls.type'), t('reports.xls.value'), t('reports.xls.mark')], entryRows)}
       </body>
     </html>`;
 
@@ -127,7 +131,7 @@ function buildExcel({ summary, tasks, entries, from, to }) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `otchet-altynfarmhub-${isoDay(new Date())}.xls`;
+  a.download = `${t('reports.xls.filename')}-${isoDay(new Date())}.xls`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -135,25 +139,25 @@ function buildExcel({ summary, tasks, entries, from, to }) {
 }
 
 export const reportsView = {
-  title: 'Отчёты',
+  title: 'reports.page_title',
   render(ctx) {
     return `
       <div class="page-head">
         <div>
-          <h1>Отчёты и графики</h1>
-          <p class="page-head__sub">Сводка по задачам и журналу за выбранный период. Отчёт можно скачать в Excel.</p>
+          <h1>${esc(t('reports.head'))}</h1>
+          <p class="page-head__sub">${esc(t('reports.sub'))}</p>
         </div>
         <span class="pill pill--muted">${icon('user', 14)} ${esc(roleLabel(ctx.profile))}</span>
       </div>
 
       <div class="card">
         <div class="card__head">
-          <h2 class="card__title">Период</h2>
+          <h2 class="card__title">${esc(t('reports.period'))}</h2>
           <div class="inline">
-            <input class="input" type="date" id="rep-from" style="width:auto" aria-label="Период с" value="${esc(startOfMonth())}" />
-            <input class="input" type="date" id="rep-to" style="width:auto" aria-label="Период по" value="${esc(isoDay(new Date()))}" />
-            <button class="btn btn--ghost btn--sm" id="rep-reset">Сбросить</button>
-            <button class="btn" id="rep-export">${icon('download', 16)} Скачать Excel</button>
+            <input class="input" type="date" id="rep-from" style="width:auto" aria-label="${esc(t('journal.page.from_aria'))}" value="${esc(startOfMonth())}" />
+            <input class="input" type="date" id="rep-to" style="width:auto" aria-label="${esc(t('journal.page.to_aria'))}" value="${esc(isoDay(new Date()))}" />
+            <button class="btn btn--ghost btn--sm" id="rep-reset">${esc(t('reports.reset'))}</button>
+            <button class="btn" id="rep-export">${icon('download', 16)} ${esc(t('reports.export'))}</button>
           </div>
         </div>
       </div>
@@ -213,33 +217,33 @@ export const reportsView = {
           .map(([day, value]) => ({ label: fmtDate(day), value }));
 
         const taskBars = [
-          { label: 'Выполнено', value: summary.doneTasks },
-          { label: 'В работе', value: summary.openTasks },
-          { label: 'Просрочено', value: summary.overdueTasks },
+          { label: t('reports.stat.done'), value: summary.doneTasks },
+          { label: t('reports.stat.open'), value: summary.openTasks },
+          { label: t('reports.stat.overdue'), value: summary.overdueTasks },
         ];
 
         current = { summary, tasks, entries, from: fromEl.value, to: toEl.value };
 
         body.innerHTML = `
           <div class="card">
-            <div class="card__head"><h2 class="card__title">Сводка за период</h2></div>
+            <div class="card__head"><h2 class="card__title">${esc(t('reports.summary_title'))}</h2></div>
             ${summaryHtml(summary)}
           </div>
 
           <div class="grid grid--2" style="margin-top:14px">
             <div class="card">
-              <div class="card__head"><h2 class="card__title">Задачи по статусу</h2></div>
-              ${barsHtml(taskBars, 'Задач за период нет.')}
+              <div class="card__head"><h2 class="card__title">${esc(t('reports.by_status'))}</h2></div>
+              ${barsHtml(taskBars, t('reports.empty_tasks'))}
             </div>
             <div class="card">
-              <div class="card__head"><h2 class="card__title">Записи журнала по типам</h2></div>
-              ${barsHtml(typeBars, 'Записей журнала за период нет.')}
+              <div class="card__head"><h2 class="card__title">${esc(t('reports.by_type'))}</h2></div>
+              ${barsHtml(typeBars, t('reports.empty_entries'))}
             </div>
           </div>
 
           <div class="card" style="margin-top:14px">
-            <div class="card__head"><h2 class="card__title">Активность по дням</h2></div>
-            ${barsHtml(dayBars, 'Активности за период нет.')}
+            <div class="card__head"><h2 class="card__title">${esc(t('reports.by_day'))}</h2></div>
+            ${barsHtml(dayBars, t('reports.empty_activity'))}
           </div>`;
       } catch (err) {
         body.innerHTML = `<div class="card"><div class="empty">${esc(describeError(err))}</div></div>`;
@@ -249,14 +253,14 @@ export const reportsView = {
 
     exportBtn.addEventListener('click', () => {
       if (!current.summary) {
-        toast('Сначала дождитесь загрузки отчёта.', 'info');
+        toast(t('reports.wait_load'), 'info');
         return;
       }
       try {
         buildExcel(current);
-        toast('Отчёт скачан.', 'ok');
+        toast(t('reports.downloaded'), 'ok');
       } catch (err) {
-        toast('Не удалось сформировать файл.', 'error');
+        toast(t('reports.export_error'), 'error');
       }
     });
 

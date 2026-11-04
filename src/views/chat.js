@@ -4,20 +4,21 @@ import { roleLabel } from '../roles.js';
 import { esc, fmtTime, fmtDate, skeletonChat, toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { navigate } from '../router.js';
+import { t } from '../i18n.js';
 
 function roomLabel(room, meId) {
-  if (room.type === 'team') return room.name || 'Общий чат команды';
-  if (room.type === 'group') return `Группа: ${room.name || 'без названия'}`;
+  if (room.type === 'team') return room.name || t('chat.team_room');
+  if (room.type === 'group') return t('chat.group_prefix', { name: room.name || t('chat.no_name') });
   const other = (room.members || []).find((m) => m.user_id !== meId);
-  const name = other && other.profile ? other.profile.name : 'Личный чат';
+  const name = other && other.profile ? other.profile.name : t('chat.dm');
   const role = other && other.profile ? roleLabel(other.profile) : '';
   return role ? `${name}, ${role}` : name;
 }
 
 function roomKindLabel(room) {
-  if (room.type === 'team') return 'Общий';
-  if (room.type === 'group') return 'Группа';
-  return 'Личный';
+  if (room.type === 'team') return t('chat.kind.team');
+  if (room.type === 'group') return t('chat.kind.group');
+  return t('chat.kind.dm');
 }
 
 function sortRooms(rooms) {
@@ -31,7 +32,7 @@ function sortRooms(rooms) {
 
 function messageHtml(msg, meId) {
   const mine = msg.author_id === meId;
-  const author = msg.author ? `${msg.author.name}, ${roleLabel(msg.author)}` : 'Участник';
+  const author = msg.author ? `${msg.author.name}, ${roleLabel(msg.author)}` : t('chat.member');
   return `
     <div class="msg${mine ? ' msg--mine' : ''}" data-id="${esc(msg.id)}">
       <div class="msg__head">${esc(author)} - ${esc(fmtTime(msg.created_at))}</div>
@@ -40,7 +41,7 @@ function messageHtml(msg, meId) {
 }
 
 function messagesHtml(messages, meId) {
-  if (!messages.length) return '<div class="empty">Сообщений пока нет. Напишите первым.</div>';
+  if (!messages.length) return `<div class="empty">${esc(t('chat.empty_messages'))}</div>`;
   let lastDate = '';
   return messages
     .map((m) => {
@@ -53,26 +54,26 @@ function messagesHtml(messages, meId) {
 }
 
 export const chatView = {
-  title: 'Чат',
+  title: 'chat.page_title',
   render() {
     return `
       <div class="page-head">
         <div>
-          <h1>Чат команды</h1>
-          <p class="page-head__sub">Общий чат команды, групповые чаты и личные сообщения. Только текст, без вложений и реакций.</p>
+          <h1>${esc(t('chat.head_title'))}</h1>
+          <p class="page-head__sub">${esc(t('chat.head_sub'))}</p>
         </div>
       </div>
       <div class="chat">
         <div class="card">
-          <div class="card__head"><h2 class="card__title">Комнаты</h2></div>
+          <div class="card__head"><h2 class="card__title">${esc(t('chat.rooms'))}</h2></div>
           <div id="rooms-list">${skeletonChat(4)}</div>
         </div>
         <div class="card chat__panel">
-          <div class="card__head"><h2 class="card__title" id="chat-room-title">Выберите комнату</h2></div>
-          <div class="chat__messages" id="chat-messages"><div class="empty">Выберите комнату слева.</div></div>
+          <div class="card__head"><h2 class="card__title" id="chat-room-title">${esc(t('chat.select_room'))}</h2></div>
+          <div class="chat__messages notranslate" id="chat-messages" translate="no"><div class="empty">${esc(t('chat.select_room_hint'))}</div></div>
           <form class="chat__form" id="chat-form" hidden>
-            <input class="input" id="chat-input" type="text" placeholder="Написать сообщение" autocomplete="off" />
-            <button class="btn" type="submit" title="Отправить">${icon('send', 16)}</button>
+            <input class="input" id="chat-input" type="text" placeholder="${esc(t('chat.input_placeholder'))}" autocomplete="off" />
+            <button class="btn" type="submit" title="${esc(t('chat.send'))}">${icon('send', 16)}</button>
           </form>
         </div>
       </div>`;
@@ -96,7 +97,7 @@ export const chatView = {
         b.classList.toggle('is-active', b.dataset.room === roomId);
       });
       const room = rooms.find((r) => r.id === roomId);
-      titleEl.textContent = room ? `${roomLabel(room, meId)} (${roomKindLabel(room)})` : 'Чат';
+      titleEl.textContent = room ? `${roomLabel(room, meId)} (${roomKindLabel(room)})` : t('chat.page_title');
       messagesEl.innerHTML = skeletonChat(6);
       formEl.hidden = false;
 
@@ -130,7 +131,7 @@ export const chatView = {
       try {
         rooms = sortRooms(await listRooms());
         if (!rooms.length) {
-          roomsEl.innerHTML = '<div class="empty">Комнат нет. Общая комната команды создаётся автоматически.</div>';
+          roomsEl.innerHTML = `<div class="empty">${esc(t('chat.no_rooms'))}</div>`;
           return;
         }
         roomsEl.innerHTML = `<ul class="rooms">${rooms

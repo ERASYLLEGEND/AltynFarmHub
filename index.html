@@ -5,6 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="AltynFarmHub - кабинет фермерской команды: задачи, журнал, чат, карта полей и ИИ-помощник по агро." />
     <title>AltynFarmHub</title>
+    <script>
+      // Ранняя установка языка: чтобы <html lang> и текст загрузки не мигали русским.
+      (function () {
+        try {
+          var lang = localStorage.getItem('altyn_lang');
+          if (lang !== 'ru' && lang !== 'kk') {
+            var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+            for (var i = 0; i < prefs.length; i++) {
+              if (String(prefs[i]).toLowerCase().indexOf('kk') === 0) { lang = 'kk'; break; }
+            }
+          }
+          if (lang === 'kk') {
+            document.documentElement.lang = 'kk';
+            document.addEventListener('DOMContentLoaded', function () {
+              var el = document.querySelector('.boot__text');
+              if (el) el.textContent = 'Қосымша жүктелуде...';
+            });
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="stylesheet" href="/src/styles.css" />
     <link
       rel="stylesheet"

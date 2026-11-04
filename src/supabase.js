@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { t } from './i18n.js';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -28,18 +29,15 @@ export const supabaseUrl = url || '';
 
 // Человекочитаемые сообщения об ошибках Supabase.
 export function describeError(error) {
-  if (!error) return 'Неизвестная ошибка.';
+  if (!error) return t('error.unknown');
   const msg = (error.message || String(error)).toLowerCase();
-  if (msg.includes('invalid login credentials')) return 'Неверный email или пароль.';
-  if (msg.includes('email not confirmed')) return 'Email не подтверждён. Проверьте почту.';
-  if (msg.includes('user already registered')) return 'Пользователь с таким email уже зарегистрирован.';
-  if (msg.includes('password should be at least')) return 'Пароль слишком короткий (минимум 6 символов).';
-  if (msg.includes('rate limit') || msg.includes('too many requests'))
-    return 'Слишком много запросов. Подождите немного и повторите.';
-  if (msg.includes('row-level security') || msg.includes('violates row-level security'))
-    return 'Недостаточно прав для этой операции.';
-  if (msg.includes('failed to fetch') || msg.includes('networkerror'))
-    return 'Нет связи с сервером. Проверьте интернет и повторите.';
-  if (msg.includes('duplicate key')) return 'Такая запись уже существует.';
-  return error.message || 'Не удалось выполнить операцию.';
+  if (msg.includes('invalid login credentials')) return t('error.invalid_credentials');
+  if (msg.includes('email not confirmed')) return t('error.email_not_confirmed');
+  if (msg.includes('user already registered')) return t('error.user_exists');
+  if (msg.includes('password should be at least')) return t('error.password_short');
+  if (msg.includes('rate limit') || msg.includes('too many requests')) return t('error.rate_limit');
+  if (msg.includes('row-level security') || msg.includes('violates row-level security')) return t('error.forbidden');
+  if (msg.includes('failed to fetch') || msg.includes('networkerror')) return t('error.network');
+  if (msg.includes('duplicate key')) return t('error.duplicate');
+  return error.message || t('error.generic');
 }
