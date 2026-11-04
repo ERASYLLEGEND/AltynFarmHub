@@ -12,6 +12,7 @@ import {
 } from './data.js';
 import { esc, fmtDateTime, relativeLabel, toast, skeletonList } from './ui.js';
 import { icon } from './icons.js';
+import { markTypeLabel } from './fields.js';
 import { roleLabel } from './roles.js';
 import { initI18n, onLangChange, t, getLang, setLang, LANGS } from './i18n.js';
 
@@ -23,6 +24,8 @@ import { journalView } from './views/journal.js';
 import { groupsView } from './views/groups.js';
 import { chatView } from './views/chat.js';
 import { mapView } from './views/map.js';
+import { irrigationView } from './views/irrigation.js';
+import { documentsView } from './views/documents.js';
 import { reportsView } from './views/reports.js';
 import { aiView } from './views/ai.js';
 import { adminView } from './views/admin.js';
@@ -41,6 +44,8 @@ const ROUTES = {
   '/groups': { view: groupsView },
   '/chat': { view: chatView },
   '/map': { view: mapView },
+  '/irrigation': { view: irrigationView },
+  '/documents': { view: documentsView },
   '/reports': { view: reportsView },
   '/ai': { view: aiView },
   '/admin': { view: adminView },
@@ -54,6 +59,8 @@ const NAV = [
   { path: '/chat', label: 'nav.chat', icon: 'chat' },
   { path: '/groups', label: 'nav.groups', icon: 'users', roles: ['farmer'] },
   { path: '/map', label: 'nav.map', icon: 'map' },
+  { path: '/irrigation', label: 'nav.irrigation', icon: 'droplet' },
+  { path: '/documents', label: 'nav.documents', icon: 'file' },
   { path: '/reports', label: 'nav.reports', icon: 'chart' },
   { path: '/ai', label: 'nav.ai', icon: 'leaf' },
   { path: '/admin', label: 'nav.admin', icon: 'shield', adminOnly: true },
@@ -257,6 +264,17 @@ function ctxFor(query) {
 }
 
 // ---------- Уведомления ----------
+// Текст уведомления собирается по ключу перевода, поэтому язык переключается
+// без перезаписи записей в базе. Старые записи без ключа показываются как есть.
+function notifText(n) {
+  if (!n.key) return n.text || '';
+  const data = n.data || {};
+  const params = { ...data };
+  if (n.key === 'notif.mark_critical' && data.type) params.type = markTypeLabel(data.type);
+  const text = t(n.key, params);
+  return text === n.key ? n.text || '' : text;
+}
+
 function notifDropdownHtml() {
   if (!state.notifications.length) {
     return `<div class="dropdown__head"><strong>${esc(
@@ -275,7 +293,7 @@ function notifDropdownHtml() {
         <li class="${n.read ? '' : 'notif is-unread'}">
           <div class="notif">
             <div class="row__main">
-              <div>${esc(n.text)}</div>
+              <div>${esc(notifText(n))}</div>
               <div class="row__meta"><span>${esc(relativeLabel(n.created_at))}</span><span>${esc(fmtDateTime(n.created_at))}</span></div>
             </div>
             ${n.read ? '' : `<span class="notif__dot" title="${esc(t('notif.new'))}"></span>`}
@@ -380,7 +398,7 @@ async function startNotificationWatch() {
     updateBellBadge();
     if (state.unread > before) {
       const last = state.notifications.find((n) => !n.read);
-      if (last) toast(last.text, 'info');
+      if (last) toast(notifText(last), 'info');
     }
   });
 }

@@ -1,4 +1,4 @@
-import { listGroups, listJournal, listMyTasks, listTasks, listWorkers } from '../data.js';
+import { listGroups, listIrrigation, listJournal, listMyTasks, listTasks, listWorkers } from '../data.js';
 import { describeError } from '../supabase.js';
 import { ROLES, isOutOfNorm, journalType, roleLabel, roleStart } from '../roles.js';
 import { esc, fmtDate, fmtDateTime, skeletonList, toast, todayISO } from '../ui.js';
@@ -6,7 +6,7 @@ import { icon } from '../icons.js';
 import { journalFormHtml, journalListHtml, mountJournalForm } from './journal.js';
 import { mountTaskList, taskListHtml } from './tasks.js';
 import { navigate } from '../router.js';
-import { t } from '../i18n.js';
+import { fmtNumber, t } from '../i18n.js';
 
 // Заголовки карточек по ролям.
 const RECENT_TITLE = {
@@ -95,7 +95,17 @@ export const dashboardView = {
       </div>
 
       <div id="dash-alerts" hidden></div>
-      <div id="dash-body">${skeletonList(3)}</div>`;
+      <div id="dash-body">${skeletonList(3)}</div>
+
+      <div class="card">
+        <div class="card__head">
+          <h2 class="card__title">${esc(t('irrigation.dash_title'))}</h2>
+          <button class="btn btn--ghost btn--sm" id="dash-go-irrigation">${icon('droplet', 15)} ${esc(
+      t('irrigation.all')
+    )}</button>
+        </div>
+        <div id="dash-irrigation">${skeletonList(2)}</div>
+      </div>`;
   },
 
   async mount(root, ctx) {
@@ -114,8 +124,46 @@ export const dashboardView = {
       body.innerHTML = `<div class="card"><div class="empty">${esc(describeError(err))}</div></div>`;
       toast(describeError(err), 'error');
     }
+
+    await renderIrrigation(root);
   },
 };
+
+// ---------- Ближайшие поливы ----------
+async function renderIrrigation(root) {
+  const el = root.querySelector('#dash-irrigation');
+  const btn = root.querySelector('#dash-go-irrigation');
+  if (btn) btn.addEventListener('click', () => navigate('/irrigation'));
+  if (!el) return;
+  try {
+    const plans = await listIrrigation({ limit: 120 });
+    const now = Date.now();
+    const upcoming = plans
+      .filter((p) => p.status === 'planned' && new Date(p.planned_at).getTime() >= now)
+      .slice(0, 5);
+    if (!upcoming.length) {
+      el.innerHTML = `<div class="empty">${esc(t('irrigation.dash_empty'))}</div>`;
+      return;
+    }
+    el.innerHTML = `<ul class="list">${upcoming
+      .map(
+        (p) => `
+      <li>
+        <div class="row__main">
+          <div class="row__title">${esc(p.field ? p.field.name : t('irrigation.no_field'))}</div>
+          <div class="row__meta">
+            <span>${esc(fmtDateTime(p.planned_at))}</span>
+            <span>${esc(fmtNumber(Number(p.planned_liters) || 0, { maximumFractionDigits: 0 }))} ${esc(t('unit.l'))}</span>
+            <span>${esc(p.assignee ? p.assignee.name : t('irrigation.no_assignee'))}</span>
+          </div>
+        </div>
+      </li>`
+      )
+      .join('')}</ul>`;
+  } catch (err) {
+    el.innerHTML = `<div class="empty">${esc(describeError(err))}</div>`;
+  }
+}
 
 // ---------- Фермер: сводка команды ----------
 async function renderFarmer(body, ctx, alerts) {

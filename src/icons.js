@@ -46,6 +46,14 @@ export const icons = {
     wrap('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/><path d="M6.5 9.5h1"/><path d="M6.5 14.5h1"/>', s),
   pencil: (s) =>
     wrap('<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14.5 5.5 18 2l4 4-3.5 3.5"/>', s),
+  droplet: (s) =>
+    wrap('<path d="M12 3.5c3 3.4 5 6.3 5 9a5 5 0 0 1-10 0c0-2.7 2-5.6 5-9z"/>', s),
+  file: (s) =>
+    wrap('<path d="M6 3h7l5 5v13H6z"/><path d="M13 3v5h5"/>', s),
+  pin: (s) =>
+    wrap('<path d="M12 21c4-4.2 6-7.3 6-10a6 6 0 1 0-12 0c0 2.7 2 5.8 6 10z"/><circle cx="12" cy="11" r="2.2"/>', s),
+  camera: (s) =>
+    wrap('<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>', s),
 };
 
 export function icon(name, size) {

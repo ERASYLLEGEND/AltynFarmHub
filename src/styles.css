@@ -495,6 +495,67 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .leaflet-popup-content { font-family: inherit; font-size: 13px; line-height: 1.5; }
 .leaflet-popup-content h4 { margin: 0 0 var(--sp-1); font-size: 15px; color: var(--text); }
 
+/* Постоянная подпись поля на карте: название и площадь */
+.field-label {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-check);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px 6px;
+  box-shadow: none;
+  white-space: nowrap;
+}
+.field-label::before { display: none; }
+
+/* Точка серьёзности метки в списке */
+.mark-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; margin-top: 4px; }
+
+/* Фото в карточке метки */
+.mark-photo {
+  display: block; max-width: 100%; margin-top: var(--sp-2);
+  border-radius: var(--radius); border: 1px solid var(--border);
+}
+
+/* Переключатель вида расписания: список или неделя */
+.view-switch {
+  display: inline-flex; align-items: stretch;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; background: var(--surface);
+}
+.view-switch__btn {
+  border: 0; background: transparent; color: var(--text-muted);
+  font: inherit; font-size: 13px; font-weight: 600;
+  padding: var(--sp-2) var(--sp-4); cursor: pointer; transition: var(--transition);
+}
+.view-switch__btn + .view-switch__btn { border-left: 1px solid var(--border); }
+.view-switch__btn:hover { background: var(--bg); color: var(--text); }
+.view-switch__btn.is-active { background: var(--green-700); color: #fff; }
+.view-switch__btn:focus-visible { outline: 2px solid var(--green-700); outline-offset: -2px; }
+
+/* Недельный вид графика полива: семь дней в строку */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-2); }
+.week__day {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: var(--sp-2); background: var(--surface); min-height: 96px;
+}
+.week__head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2);
+  font-size: 13px; font-weight: 600; color: var(--text);
+  padding-bottom: var(--sp-2); margin-bottom: var(--sp-2); border-bottom: 1px solid var(--border);
+}
+.week__day .list > li { padding: var(--sp-2) 0; }
+.week__day .row__title { font-size: 13px; }
+
+/* Иконка документа в списке */
+.doc-icon {
+  width: 36px; height: 36px; flex-shrink: 0;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg);
+  color: var(--green-700);
+  display: flex; align-items: center; justify-content: center;
+}
+
 /* ---------- ИИ ---------- */
 .ai-log { display: flex; flex-direction: column; gap: var(--sp-3); min-height: 480px; max-height: 66vh; overflow-y: auto; padding: 0; }
 .ai-msg { border-radius: var(--radius); padding: var(--sp-3) var(--sp-4); font-size: 15px; white-space: pre-wrap; word-break: break-word; line-height: 1.55; }
@@ -611,10 +672,12 @@ fieldset { border: 0; padding: 0; margin: 0; }
   .dropdown { width: min(330px, calc(100vw - 32px)); right: -8px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer__inner { flex-direction: column; align-items: flex-start; }
+  .week { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 520px) {
   .topbar__logo { display: none; }
   .stats { grid-template-columns: 1fr; }
+  .week { grid-template-columns: 1fr; }
 }
 

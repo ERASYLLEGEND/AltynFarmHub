@@ -238,7 +238,7 @@ export function subscribeToRoom(roomId, onInsert) {
 export async function listNotifications(limit = 30) {
   const { data, error } = await supabase
     .from('notifications')
-    .select('id,user_id,text,read,created_at')
+    .select('id,user_id,text,key,data,read,created_at')
     .order('created_at', { ascending: false })
     .limit(limit);
   if (error) throw error;
@@ -372,4 +372,178 @@ export async function adminDeleteUser(userId) {
   }
   if (data && data.error) throw new Error(data.error);
   return data;
+}
+
+// ---------------- Команда ----------------
+export async function getMyTeamId() {
+  const { data, error } = await supabase.rpc('my_team');
+  if (error) throw error;
+  return data;
+}
+
+// ---------------- Границы полей ----------------
+const FIELD_SELECT =
+  'id,team_id,name,crop,color,area_ha,geometry,created_by,created_at,updated_at,' +
+  'author:profiles!fields_created_by_fkey(id,name)';
+
+export async function listFields() {
+  const { data, error } = await supabase
+    .from('fields')
+    .select(FIELD_SELECT)
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function createField(payload) {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth || !auth.user) throw new Error(t('error.no_session'));
+  const { data, error } = await supabase
+    .from('fields')
+    .insert({ ...payload, created_by: auth.user.id })
+    .select(FIELD_SELECT)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updateField(id, patch) {
+  const { data, error } = await supabase
+    .from('fields')
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq('id', id)
+    .select(FIELD_SELECT)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteField(id) {
+  const { error } = await supabase.from('fields').delete().eq('id', id);
+  if (error) throw error;
+}
+
+// ---------------- Метки на карте ----------------
+const MARK_SELECT =
+  'id,team_id,field_id,type,severity,note,photo_path,lat,lng,status,created_by,created_at,resolved_at,' +
+  'author:profiles!field_marks_created_by_fkey(id,name),' +
+  'field:fields!field_marks_field_id_fkey(id,name)';
+
+export async function listMarks(limit = 200) {
+  const { data, error } = await supabase
+    .from('field_marks')
+    .select(MARK_SELECT)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function createMark(payload) {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth || !auth.user) throw new Error(t('error.no_session'));
+  const { data, error } = await supabase
+    .from('field_marks')
+    .insert({ ...payload, created_by: auth.user.id })
+    .select(MARK_SELECT)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updateMark(id, patch) {
+  const { data, error } = await supabase.from('field_marks').update(patch).eq('id', id).select(MARK_SELECT).single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteMark(id) {
+  const { error } = await supabase.from('field_marks').delete().eq('id', id);
+  if (error) throw error;
+}
+
+// ---------------- График полива ----------------
+const IRRIGATION_SELECT =
+  'id,team_id,field_id,planned_at,planned_liters,method,assignee_id,status,actual_liters,done_at,created_by,created_at,' +
+  'assignee:profiles!irrigation_plans_assignee_id_fkey(id,name,role,is_admin),' +
+  'field:fields!irrigation_plans_field_id_fkey(id,name,crop,color)';
+
+export async function listIrrigation({ limit = 300 } = {}) {
+  const { data, error } = await supabase
+    .from('irrigation_plans')
+    .select(IRRIGATION_SELECT)
+    .order('planned_at', { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function createIrrigationPlan(payload) {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth || !auth.user) throw new Error(t('error.no_session'));
+  const { data, error } = await supabase
+    .from('irrigation_plans')
+    .insert({ ...payload, created_by: auth.user.id })
+    .select(IRRIGATION_SELECT)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function completeIrrigation(id, actualLiters) {
+  const { error } = await supabase
+    .from('irrigation_plans')
+    .update({ status: 'done', actual_liters: actualLiters, done_at: new Date().toISOString() })
+    .eq('id', id);
+  if (error) throw error;
+}
+
+export async function updateIrrigationPlan(id, patch) {
+  const { data, error } = await supabase.from('irrigation_plans').update(patch).eq('id', id).select(IRRIGATION_SELECT).single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteIrrigationPlan(id) {
+  const { error } = await supabase.from('irrigation_plans').delete().eq('id', id);
+  if (error) throw error;
+}
+
+// ---------------- Документы ----------------
+const DOCUMENT_SELECT =
+  'id,team_id,name,category,expires_at,field_id,file_path,file_size,mime_type,uploaded_by,created_at,' +
+  'uploader:profiles!documents_uploaded_by_fkey(id,name),' +
+  'field:fields!documents_field_id_fkey(id,name)';
+
+export async function listDocuments({ limit = 300 } = {}) {
+  const { data, error } = await supabase
+    .from('documents')
+    .select(DOCUMENT_SELECT)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function createDocument(payload) {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth || !auth.user) throw new Error(t('error.no_session'));
+  const { data, error } = await supabase
+    .from('documents')
+    .insert({ ...payload, uploaded_by: auth.user.id })
+    .select(DOCUMENT_SELECT)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteDocument(id) {
+  const { error } = await supabase.from('documents').delete().eq('id', id);
+  if (error) throw error;
+}
+
+// Напоминания о сроках документов (идемпотентно на стороне базы).
+export async function checkDocumentExpiry() {
+  const { error } = await supabase.rpc('check_document_expiry');
+  if (error) throw error;
 }
