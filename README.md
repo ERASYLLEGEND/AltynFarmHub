@@ -206,5 +206,6 @@ AGROSMART/
 - `GEMINI_API_KEY` и `SUPABASE_SERVICE_ROLE_KEY` используются исключительно на стороне
   Edge Functions и не передаются в браузер.
 - Доступ к данным ограничен правилами Row Level Security на уровне базы.
-#   A l t y n F a r m H u b  
+#   A l t y n F a r m H u b 
+ 
  
