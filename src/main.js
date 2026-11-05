@@ -169,7 +169,7 @@ function shellHtml(route, content, title) {
       <aside class="sidebar" id="sidebar">
         <div class="sidebar__head">
           <a class="side-logo" href="#/">
-            <span class="side-logo__mark">${icon('leaf', 20)}</span>
+            <img src="/logo.png" class="side-logo__img" width="32" height="32" alt="" />
             <span class="side-logo__text">AltynFarmHub</span>
           </a>
           <button class="side-toggle" id="sidebar-toggle" type="button" title="${esc(
@@ -191,7 +191,10 @@ function shellHtml(route, content, title) {
             <button class="topbar__burger" id="sidebar-open" type="button" aria-label="${esc(
               t('shell.open_menu')
             )}">${icon('menu', 20)}</button>
-            <a class="topbar__logo" href="#/">AltynFarmHub</a>
+            <a class="topbar__logo" href="#/">
+              <img src="/logo.png" width="24" height="24" alt="" style="vertical-align: middle; margin-right: 8px; border-radius: 6px;" />
+              AltynFarmHub
+            </a>
             <div class="topbar__title">${esc(title || '')}</div>
             <div class="spacer"></div>
             <div class="topbar__right">
@@ -476,7 +479,10 @@ async function render() {
         <div class="app">
           <header class="topbar">
             <div class="topbar__inner">
-              <a class="logo" href="#/login">AltynFarmHub</a>
+              <a class="logo" href="#/login">
+                <img src="/logo.png" width="24" height="24" alt="" style="vertical-align: middle; margin-right: 8px; border-radius: 6px;" />
+                AltynFarmHub
+              </a>
               <div class="spacer"></div>
               ${langSwitchHtml()}
             </div>

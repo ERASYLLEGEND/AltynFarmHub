@@ -94,7 +94,11 @@ p { margin: 0 0 var(--sp-3); }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 16px;
+}
+.boot__logo-img {
+  width: 80px; height: 80px; border-radius: 16px;
+  object-fit: contain;
 }
 .boot__logo { font-size: 24px; font-weight: 700; color: var(--green-800); letter-spacing: 0.2px; }
 .boot__text { color: var(--text-mute); font-size: 14px; }
@@ -132,6 +136,10 @@ p { margin: 0 0 var(--sp-3); }
 }
 .side-logo { display: flex; align-items: center; gap: var(--sp-2); color: #fff; font-weight: 600; font-size: 17px; }
 .side-logo:hover { text-decoration: none; }
+.side-logo__img {
+  width: 32px; height: 32px; border-radius: 8px;
+  flex-shrink: 0; object-fit: contain;
+}
 .side-logo__mark {
   width: 36px; height: 36px; border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.12); color: #fff;
