@@ -97,7 +97,7 @@ p { margin: 0 0 var(--sp-3); }
   gap: 16px;
 }
 .boot__logo-img {
-  width: 80px; height: 80px; border-radius: 16px;
+  width: 80px; height: 80px;
   object-fit: contain;
 }
 .boot__logo { font-size: 24px; font-weight: 700; color: var(--green-800); letter-spacing: 0.2px; }
@@ -137,7 +137,7 @@ p { margin: 0 0 var(--sp-3); }
 .side-logo { display: flex; align-items: center; gap: var(--sp-2); color: #fff; font-weight: 600; font-size: 17px; }
 .side-logo:hover { text-decoration: none; }
 .side-logo__img {
-  width: 32px; height: 32px; border-radius: 8px;
+  width: 32px; height: 32px;
   flex-shrink: 0; object-fit: contain;
 }
 .side-logo__mark {
