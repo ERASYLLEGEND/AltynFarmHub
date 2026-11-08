@@ -127,7 +127,16 @@ export function AppLayout() {
 
   return (
     <div className="min-h-full">
-      <header className="sticky top-0 z-[1100] border-b" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+      <header
+        className="sticky top-0 z-[1100] border-b"
+        style={{
+          background: 'var(--surface)',
+          borderColor: 'var(--border)',
+          paddingTop: 'env(safe-area-inset-top)',
+          paddingLeft: 'env(safe-area-inset-left)',
+          paddingRight: 'env(safe-area-inset-right)'
+        }}
+      >
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-3 py-2">
           <img src="/icons/icon-192.png" alt="" width={32} height={32} className="shrink-0 rounded" />
           <div className="min-w-0 flex-1">
@@ -223,7 +232,7 @@ export function AppLayout() {
         </div>
       ) : null}
 
-      <div className="mx-auto flex max-w-5xl gap-4 px-3 pb-24 pt-4 md:pb-6">
+      <div className="app-content mx-auto flex max-w-5xl gap-4 px-3 pb-24 pt-4 md:pb-6">
         <aside className="hidden w-56 shrink-0 md:block">
           <nav className="card sticky top-20 space-y-1 p-2">
             {items.map((item) => (
@@ -245,8 +254,14 @@ export function AppLayout() {
       </div>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-[1100] border-t md:hidden"
-        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+        className="app-bottomnav fixed inset-x-0 bottom-0 z-[1100] border-t md:hidden"
+        style={{
+          background: 'var(--surface)',
+          borderColor: 'var(--border)',
+          paddingBottom: 'env(safe-area-inset-bottom)',
+          paddingLeft: 'env(safe-area-inset-left)',
+          paddingRight: 'env(safe-area-inset-right)'
+        }}
       >
         <div className="flex overflow-x-auto">
           {items.map((item) => (

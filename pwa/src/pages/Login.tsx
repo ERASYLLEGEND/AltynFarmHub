@@ -63,7 +63,15 @@ export function Login() {
   };
 
   return (
-    <div className="flex min-h-full items-center justify-center px-4 py-8">
+    <div
+      className="flex min-h-[100dvh] items-center justify-center px-4"
+      style={{
+        paddingTop: 'calc(2rem + env(safe-area-inset-top))',
+        paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))',
+        paddingLeft: 'calc(1rem + env(safe-area-inset-left))',
+        paddingRight: 'calc(1rem + env(safe-area-inset-right))'
+      }}
+    >
       <div className="card w-full max-w-md p-5">
         <div className="mb-5 flex items-center gap-3">
           <img src="/icons/icon-192.png" alt="" width={44} height={44} className="rounded" />

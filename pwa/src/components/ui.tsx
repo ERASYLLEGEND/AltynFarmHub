@@ -94,7 +94,10 @@ export function Modal({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[1500] flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4">
-      <div className="card max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-b-none p-4 sm:rounded-b">
+      <div
+        className="card max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-b-none p-4 sm:rounded-b"
+        style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
+      >
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button className="btn btn--ghost btn--sm" onClick={onClose} aria-label="Закрыть" type="button">
