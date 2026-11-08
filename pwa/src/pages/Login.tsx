@@ -6,13 +6,6 @@ import { hasSupabaseEnv } from '../lib/supabase';
 import { ROLE_LABELS, ROLES, type Role } from '../lib/types';
 import { Field } from '../components/ui';
 
-const DEMO = [
-  { email: 'farmer@altynfarm.demo', role: 'Фермер' },
-  { email: 'tech@altynfarm.demo', role: 'Технолог' },
-  { email: 'tractor@altynfarm.demo', role: 'Тракторист' },
-  { email: 'store@altynfarm.demo', role: 'Кладовщик' }
-];
-
 export function Login() {
   const { signIn, signUp } = useAuth();
   const { show } = useToast();
@@ -54,12 +47,6 @@ export function Login() {
     } finally {
       setBusy(false);
     }
-  };
-
-  const quickFill = (demoEmail: string) => {
-    setMode('in');
-    setEmail(demoEmail);
-    setPassword('demo1234');
   };
 
   return (
@@ -163,26 +150,6 @@ export function Login() {
             {busy ? 'Подождите...' : mode === 'in' ? 'Войти' : 'Создать аккаунт'}
           </button>
         </form>
-
-        {mode === 'in' ? (
-          <div className="mt-5 border-t pt-4" style={{ borderColor: 'var(--border)' }}>
-            <p className="muted mb-2 text-xs">
-              Демо-доступ (пароль demo1234):
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {DEMO.map((d) => (
-                <button
-                  key={d.email}
-                  className="btn btn--ghost btn--sm"
-                  onClick={() => quickFill(d.email)}
-                  type="button"
-                >
-                  {d.role}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : null}
       </div>
     </div>
   );
