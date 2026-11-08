@@ -538,9 +538,22 @@ async function render() {
   }
 }
 
+// ---------- PWA ----------
+// Регистрируем service worker только в production-сборке: в dev он мешает hot-reload
+// и не нужен. Именно наличие service worker даёт браузеру право показать «Установить».
+function registerServiceWorker() {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      /* офлайн-режим не критичен для работы кабинета */
+    });
+  });
+}
+
 // ---------- Старт ----------
 async function boot() {
   initI18n();
+  registerServiceWorker();
 
   // Переключение языка: кнопки RU/KZ рендерятся в шапке и на публичных страницах.
   document.addEventListener('click', (e) => {
