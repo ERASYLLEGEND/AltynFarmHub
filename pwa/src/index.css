@@ -1,0 +1,160 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------
+   AltynFarmHub PWA: светлая и тёмная тема через CSS-переменные.
+   Палитра: тёмно-зелёный (основа), тёплый золотой (акцент).
+   ------------------------------------------------------------------ */
+:root {
+  --bg: #f4f1e8;
+  --surface: #fbfaf5;
+  --surface-2: #efeade;
+  --border: #e2ddcf;
+  --text: #1b2a21;
+  --muted: #5b655e;
+}
+
+.dark {
+  --bg: #0e1a14;
+  --surface: #16241c;
+  --surface-2: #1d2f24;
+  --border: #2b3d32;
+  --text: #eef4f0;
+  --muted: #a7b7ae;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Крупные элементы под работу в перчатках на улице. */
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded px-4 font-semibold transition-colors;
+    min-height: 48px;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+  }
+
+  .btn--primary {
+    background: #1e5a3c;
+    color: #fff;
+  }
+  .btn--primary:hover:not(:disabled) {
+    background: #123524;
+  }
+
+  .btn--gold {
+    background: #d4a23a;
+    color: #2a1d00;
+  }
+  .btn--gold:hover:not(:disabled) {
+    background: #b98a2c;
+  }
+
+  .btn--ghost {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .btn--ghost:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
+
+  .btn--sm {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .input,
+  .select,
+  .textarea {
+    @apply w-full rounded px-3 py-2;
+    min-height: 48px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .textarea {
+    min-height: 96px;
+    resize: vertical;
+  }
+  .input:focus,
+  .select:focus,
+  .textarea:focus {
+    outline: 2px solid #1e5a3c;
+    outline-offset: 1px;
+  }
+
+  .label {
+    @apply mb-1 block text-sm font-medium;
+    color: var(--text);
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold;
+    border: 1px solid var(--border);
+  }
+
+  .badge--green {
+    background: #dce5de;
+    color: #123524;
+  }
+  .badge--gold {
+    background: #f6e9c8;
+    color: #6b4a0b;
+  }
+  .badge--danger {
+    background: #fbe9e7;
+    color: #b3261e;
+  }
+  .badge--muted {
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+}
+
+/* Leaflet: убираем тень попапов, подгоняем под тему. */
+.leaflet-container {
+  font: inherit;
+  background: var(--surface-2);
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  box-shadow: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.leaflet-bar a {
+  color: var(--text);
+  background: var(--surface);
+}
